@@ -1,46 +1,42 @@
-# Colive use-case switch
+# Choosing a Colive workflow
 
-The harness uses one runner and one model interface. If you omit both `--task` and `--use-case`, it defaults to B2B Sales. Select a profile with `--use-case`; the profile supplies its default task, goals, target roles, city scope, research instructions, and contact rules.
+[Start the workbench](tutorial.md) · [Profile settings](configuration.md) · [Expected CSVs](data-contracts.md) · [Add a workflow](adding-a-use-case.md)
 
-| Switch | Default workflow | What it researches | Web search |
-|---|---|---|---|
-| `vas` | Brand partner research | Brands and service partners for resident benefits, property services, and community offers | Optional |
-| `talent-acquisition` | Candidate sourcing | Candidates from recruiter-authorized ATS/export or approved task documents | Disabled |
-| `b2b-sales` | Employer account research | Employers with hiring, expansion, relocation, or project workforce signals | Optional |
-| `graduate-living` | Institution partnership research | Colleges/universities and senior or operational accommodation stakeholders | Optional |
+Use the team selector to choose the decision you need to make. Each link below opens the team’s intake notes, example brief and handoff checklist.
 
-## Run a profile
+| Workflow | Decision | Public search |
+| --- | --- | --- |
+| [VAS](../tasks/colive/vas/brand-partner-research/instructions.md) | Which brand could offer a benefit residents will use, and who owns partnerships? | Optional |
+| [Talent Acquisition](../tasks/colive/talent-acquisition/candidate-sourcing/instructions.md) | Which job requirements have evidence in each approved application, and what should the recruiter clarify? | Disabled |
+| [B2B Sales](../tasks/colive/b2b-sales/employer-account-research/instructions.md) | Which employer has a credible reason to house staff, when, and who could sponsor it? | Optional |
+| [Graduate Living](../tasks/colive/graduate-living/institution-partnership-research/instructions.md) | Which institution may need off-campus housing, and who approves and manages it? | Optional |
 
-```bash
-uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case vas
-uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case talent-acquisition
-uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case b2b-sales
-uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case graduate-living
-```
+## Workbench
 
-A specific workflow can still be selected with `--task`, which overrides the profile's default task while retaining that profile's contact and research policy. The four defaults are under `tasks/colive/`.
+1. Select the team first. When changing teams, clear previous uploads and brief text, and check the label on any previous results. For TA, start a fresh session if you have been working with commercial files.
+2. Choose among Bengaluru, Hyderabad, Pune and Mumbai. Name the locality, scope, time window and exclusions in the brief. A city choice guides the model. Review the actual rows for compliance.
+3. Add approved files. The workbench accepts CSV, XLSX, DOCX, PDF, PPTX and TXT up to 20 MiB per file. It copies the default task folder, including pre-existing input files, into the run.
+4. Check the model and public search setting. Search can start enabled if a Brave key is configured. For private packets, switch it off. The selected model may still process supplied text.
+5. Click **Run research**. Review the CSV and Markdown brief together. The workbench lets you download every top-level output file. The [operations guide](operations.md) explains how to recover a previous run.
 
-## Web search
+## Terminal equivalents
 
-For the three business/institution profiles, configure `BRAVE_SEARCH_API_KEY` in the local `.env` file to make the `web_search` tool available. Set `--no-web-search` to keep a run offline. The Talent Acquisition profile disables the tool even if a key is present. Search runs from the host runner; the task sandbox remains network-isolated. Results contain titles, URLs, and snippets and must be treated as discovery leads until a human verifies the source page.
-
-Never commit `.env`, API keys, candidate exports, or live prospect data. Keep `.env.example` as the safe setup template. The runner does not send messages, call prospects, or write to HubSpot.
-
-## Contact and evidence rules
-
-- VAS, B2B Sales, and Graduate Living may record business contact routes published for business use, with source URLs and a verification status.
-- Do not guess an email address from a naming pattern or infer a phone number.
-- Prefer official company/institution pages for named roles and work contact details.
-- TA uses only authorized candidate records supplied to the run. Do not use web search or enrich candidate personal contact details.
-- Label facts, hypotheses, and unknowns distinctly; preserve enough source evidence for a human to validate the lead.
-
-See each task's `instructions.md` and `documents/README.md` for its intake requirements and output shape.
-
-## Local workbench
+Use one command at a time with an authorised model. These examples expect evidence already in the selected task’s `documents/` directory. Use a [private task copy](tutorial.md#run-the-same-example-from-the-cli) with live data.
 
 ```bash
-uv sync --extra app
-uv run --extra app streamlit run app.py
+uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case vas --no-web-search
+uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case talent-acquisition --no-web-search
+uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case b2b-sales --no-web-search
+uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case graduate-living --no-web-search
 ```
 
-The local workbench exposes the same profile switch and writes run artifacts under the ignored `results/workbench/` directory. It does not connect to CRM or send outreach.
+For public research on brands, employers or institutions, replace `--no-web-search` with `--web-search` after configuring the key. The switch makes the search tool available. It does not guarantee that the model will use it or open any page. For TA, supply a job brief and recruiter-authorised records.
+
+## Review a row before handing it over
+
+- Identify the evidence for the organisation, relevant event, city and role. Keep the source date separate from the review date.
+- For business leads, confirm a named contact’s title and work details on an official page. A general office number or enquiry form can be useful even when the decision-maker’s details are unavailable. Never derive a contact from a naming pattern.
+- For TA, keep the record reference and relevant evidence in the recruiting workflow. Leave candidate phone numbers and personal email addresses out of the output.
+- Describe the next question a person should ask. A draft opener, high fit score or passing rubric does not establish consent, demand or a completed contact.
+
+The current product ends at human review. [Integration options](integrations.md) describes possible future handoffs.

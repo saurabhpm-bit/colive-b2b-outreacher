@@ -1,63 +1,49 @@
 # Colive B2B Outreacher
 
-A single research harness with four selectable Colive workflows: **VAS brand partnerships**, **Talent Acquisition**, **B2B employer housing sales**, and **B2B graduate living**. Switch workflows with one CLI option, `--use-case`.
+Colive Research Desk helps four teams turn an approved set of documents or a public research brief into a CSV and a Markdown brief. A team member checks the evidence and decides who to contact. The application has no email sender, dialler or HubSpot connection.
 
-The project keeps the upstream harness's model adapters, agent loop, sandbox, document handling, and evaluation/reporting structure. Colive task profiles, evidence rules, and deliverable schemas sit on top of that shared core.
+[First run](docs/tutorial.md) · [Team workflows](docs/colive-use-cases.md) · [Developer guide](DEVELOPMENT.md) · [Add a use case](docs/adding-a-use-case.md) · [All docs](docs/README.md)
 
 ## Choose a workflow
 
-| Use case | Good for | Default task |
-|---|---|---|
-| `vas` | Brand/service partner leads for resident offers, amenities, and community value | `colive/vas/brand-partner-research` |
-| `talent-acquisition` | Candidate shortlist from authorized ATS or recruiter-provided records | `colive/talent-acquisition/candidate-sourcing` |
-| `b2b-sales` | Employer accounts that may need managed staff accommodation | `colive/b2b-sales/employer-account-research` |
-| `graduate-living` | Colleges/universities and leadership or operations contacts for student housing | `colive/graduate-living/institution-partnership-research` |
+| Team | CLI value | What the team reviews |
+| --- | --- | --- |
+| [VAS](tasks/colive/vas/brand-partner-research/instructions.md) | `vas` | Brands, resident benefits, partnership contacts and possible offers |
+| [Talent Acquisition](tasks/colive/talent-acquisition/candidate-sourcing/instructions.md) | `talent-acquisition` | Role evidence and review questions from recruiter-approved records |
+| [B2B Sales](tasks/colive/b2b-sales/employer-account-research/instructions.md) | `b2b-sales` | Employers with hiring or relocation signals and relevant housing buyers |
+| [Graduate Living](tasks/colive/graduate-living/institution-partnership-research/instructions.md) | `graduate-living` | Higher education institutions, senior sponsors and housing operations contacts |
 
-The default city scope is Bengaluru, Hyderabad, Pune, and Mumbai. If you omit both `--task` and `--use-case`, the runner starts with the B2B Sales profile. Edit `lab_core/colive/use_cases.json` to change profile context, buyer functions, contact rules, or default workflows.
+B2B Sales is the default. The [profile registry](lab_core/colive/use_cases.json) lists Bengaluru, Hyderabad, Pune and Mumbai. In the workbench, choose the workflow before adding the brief and files.
 
-## Quick start
+## Launch locally
 
-1. Install Python 3.12, `uv`, and Podman. Then run the existing setup:
-
-   ```bash
-   bash scripts/setup.sh
-   ```
-
-2. Copy `.env.example` to `.env`. Add the model provider key you use. For optional public web research in VAS, B2B Sales, or Graduate Living, add a Brave Search API key as `BRAVE_SEARCH_API_KEY=...`. Keep `.env` private.
-
-3. Add approved task inputs to that workflow's `documents/` folder. TA runs must use recruiter-authorized candidate records only. Do not commit real candidate or prospect data.
-
-4. Run the chosen workflow:
-
-   ```bash
-   uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case b2b-sales
-   ```
-
-   Replace `b2b-sales` with `vas`, `talent-acquisition`, or `graduate-living`. A custom task can be run with `--task colive/.../your-task`. Use `--no-web-search` to disable optional web research.
-
-5. Review the run folder under `results/`. Outputs are written to `output/`, and `config.json`, `transcript.jsonl`, and `metrics.json` record how the run was configured and what it did.
-
-More setup and policy detail: [Colive use-case switch](docs/colive-use-cases.md).
-
-## Open the local workbench
-
-The Streamlit workbench provides the use-case selector, city and brief fields, approved file uploads, run button, CSV preview, and downloads.
+From a source checkout, run the bootstrap once. It sets up Python dependencies, Pandoc, Podman and the sandbox image. The project supports Python 3.12 and 3.13. See [setup notes](docs/tutorial.md) for platform and lockfile details.
 
 ```bash
-uv sync --extra app
-uv run --extra app streamlit run app.py
+bash scripts/setup.sh
+cp -n .env.example .env
 ```
 
-It runs locally and stores uploads and run artifacts under the ignored `results/workbench/` folder. The selected model provider processes the uploaded content. Review the contact and evidence policy before uploading candidate or prospect records.
+Set the model and its provider key in your local `.env`. For public discovery, add `BRAVE_SEARCH_API_KEY`. Talent Acquisition uses recruiter-approved files only. Start the workbench with the app extra.
 
-## Research and contact policy
+```bash
+uv run --extra app streamlit run app.py --server.address 127.0.0.1
+```
 
-Search results are discovery leads, not verified facts. Final outputs should label evidence, source URLs, checked dates, confidence, and unknowns. The workflows may use only business contact routes published for business use; they must not guess email addresses or phone numbers. The Talent Acquisition profile has no public web-search tool and must use only authorized candidate inputs.
+Try the [fictional employer example](docs/tutorial.md#run-the-example-in-the-workbench) first. The workbench keeps local copies under `results/workbench/`. The configured model can receive document text. Public search sends queries to Brave when enabled. Read the [data handling guide](SECURITY.md) before using live records.
 
-The runner produces research, lead sheets, and draft outreach material. It does not send emails, place calls, or write to a CRM.
+## Run from the terminal
 
-## Inherited benchmark material
+For an example using a configured search key and a supported model, run
 
-This repository began as a legal-task benchmark. The existing benchmark engine and legal example corpus are retained for compatibility and regression work; those legal tasks are not Colive lead sources. Colive's default tasks are isolated under `tasks/colive/`.
+```bash
+uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case b2b-sales --web-search
+```
 
-The inherited MIT license and its copyright notice are preserved. Refer to [LICENSE](LICENSE) for the exact terms.
+For document-only runs, supply evidence and pass `--no-web-search`. A model connection is still required. Use `--use-case` for Colive runs. Passing only `--task` skips the profile and its operating rules. See [configuration](docs/configuration.md) for the full selection logic.
+
+Look in the printed run directory under `results/`. Compare the files in `output/` with the [expected columns and filenames](docs/data-contracts.md). The workbench and CLI do not grade outputs automatically. [Evaluation and reports](docs/eval-strategies.md) explains how to do that separately.
+
+## Project origins
+
+This project adapts the agent runner, model adapters, sandbox and evaluator from Harvey AI’s Legal Agent Benchmark. Colive’s workflows live under [tasks/colive](tasks/colive). The inherited legal examples are separate. The [MIT licence](LICENSE) includes the original Harvey AI copyright notice.

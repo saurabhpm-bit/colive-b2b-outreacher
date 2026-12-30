@@ -1,4 +1,18 @@
-# LAB Score-Impact Changelog
+# Colive Research Desk change history
+
+Use the [developer guide](DEVELOPMENT.md) for the current implementation and the [evaluation guide](docs/eval-strategies.md) for comparisons. Keep the input packet, task revision, profile, model, search state and judges with any recorded result.
+
+## Colive changes
+
+| Revision | Effect |
+| --- | --- |
+| [8e051e8](https://github.com/saurabhpm-bit/colive-b2b-outreacher/commit/8e051e8c2899672ecf37e5829941cc68bbb99ddb) | Added four team profiles, task rubrics and optional public search. Colive task results have different inputs and criteria from inherited legal examples. |
+| [32e8d8f](https://github.com/saurabhpm-bit/colive-b2b-outreacher/commit/32e8d8fc152b7ca1d87d4997b5c481a1c2f2b05c) | Added the Streamlit workbench. City choices, team brief and uploaded files can change the assignment for each run. |
+| [60d8e0c](https://github.com/saurabhpm-bit/colive-b2b-outreacher/commit/60d8e0c1162216328a69a8e491bc033655c40d0a) | Clarified provider key placeholders in the local environment template. |
+
+## Inherited LAB score history
+
+The following notes describe upstream benchmark changes. For Colive research, two runs can differ through inputs, settings or live results even when no change is recorded below.
 
 This file is not a full history of the repository — `git log` is. It records
 only changes that can affect benchmark scores or agent behavior, across four
