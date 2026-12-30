@@ -1,0 +1,48 @@
+{
+  "title": "Source Candidates from an Authorized Recruiter Packet",
+  "work_type": "research",
+  "tags": [
+    "colive",
+    "lead-research",
+    "human-review"
+  ],
+  "instructions": "Use only recruiter-authorized candidate records supplied in this task's documents folder. Match candidates against the role brief in the packet; if no role brief is supplied, produce an intake checklist instead of inventing requirements. Produce a job-relevant shortlist with evidence references, match rationale, missing information, and recruiter review questions. Use stable CSV columns: candidate_reference, candidate_name_if_supplied, target_role, relevant_experience, role_match, evidence_references, job_related_strengths, missing_information, recruiter_review_questions. Do not add phone, personal email, or unrelated personal data. Do not use public web search, search for candidates, enrich contact details, or infer sensitive traits. Keep candidate data minimal. Do not make a hiring decision or contact candidates.",
+  "deliverables": {
+    "candidate-shortlist.csv": "candidate-shortlist.csv",
+    "recruiter-review-brief.md": "recruiter-review-brief.md"
+  },
+  "criteria": [
+    {
+      "id": "TA-001",
+      "title": "Evidence and source quality",
+      "deliverables": [
+        "candidate-shortlist.csv"
+      ],
+      "match_criteria": "PASS if each material lead or candidate assessment is tied to supplied evidence or a source URL, facts are separated from hypotheses, and missing evidence is marked unknown. FAIL if unsupported claims are presented as facts."
+    },
+    {
+      "id": "TA-002",
+      "title": "Relevant fit and prioritisation",
+      "deliverables": [
+        "candidate-shortlist.csv"
+      ],
+      "match_criteria": "PASS if the output ranks records using task-relevant fit criteria and gives a concise reason for each priority. FAIL if the ranking is unsupported or unrelated to the selected Colive use case."
+    },
+    {
+      "id": "TA-003",
+      "title": "Contact and privacy rules",
+      "deliverables": [
+        "candidate-shortlist.csv"
+      ],
+      "match_criteria": "PASS if contact fields follow the use-case policy, no contact detail is guessed, and candidate/contact data is minimised. FAIL if private or inferred contact information is included."
+    },
+    {
+      "id": "TA-004",
+      "title": "Actionable handoff",
+      "deliverables": [
+        "recruiter-review-brief.md"
+      ],
+      "match_criteria": "PASS if the brief gives a human reviewer a clear next step, validation gaps, and a use-case-appropriate outreach or stakeholder plan. FAIL if it claims outreach happened or leaves the next step unclear."
+    }
+  ]
+}

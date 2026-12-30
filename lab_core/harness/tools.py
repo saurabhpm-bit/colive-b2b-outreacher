@@ -24,9 +24,12 @@ Architecture:
 
 import codecs
 import json
+import os
 import posixpath
 import re
 import shlex
+
+import httpx
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -228,12 +231,34 @@ FINISH_TOOL_DEFINITION = {
 }
 
 
-def get_all_tool_definitions(enable_finish: bool = True) -> list[dict]:
-    """Get all tool definitions: the six workspace tools, plus `finish` by default."""
-    tools = list(TOOL_DEFINITIONS)
+WEB_SEARCH_TOOL_DEFINITION = {
+    "name": "web_search",
+    "description": (
+        "Search public web pages for lead discovery. Returns result titles, URLs, "
+        "snippets, and freshness hints. Treat results as unverified until a human "
+        "checks the source page. Do not use for personal candidate sourcing."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "description": "Targeted public web search query"},
+            "count": {"type": "integer", "description": "Number of results (1-10)", "minimum": 1, "maximum": 10},
+        },
+        "required": ["query"],
+    },
+}
+
+
+def get_all_tool_definitions(
+    enable_finish: bool = True, enable_web_search: bool = False
+) -> list[dict]:
+    """Get workspace tools, optional web search, and `finish` by default."""
+    tool_list = list(TOOL_DEFINITIONS)
+    if enable_web_search:
+        tool_list.append(WEB_SEARCH_TOOL_DEFINITION)  # ty: ignore[invalid-argument-type]
     if enable_finish:
-        tools.append(FINISH_TOOL_DEFINITION)  # ty: ignore[invalid-argument-type]
-    return tools
+        tool_list.append(FINISH_TOOL_DEFINITION)  # ty: ignore[invalid-argument-type]
+    return tool_list
 
 
 # ── Tool Executor ──────────────────────────────────────────────────────
@@ -401,6 +426,7 @@ class ToolExecutor:
         sandbox: Sandbox | None = None,
         enable_finish: bool = True,
         max_result_chars: int | None = None,
+        enable_web_search: bool = False,
     ):
         if max_result_chars is not None and max_result_chars < 1:
             raise ValueError("max_result_chars must be a positive number of characters")
@@ -432,6 +458,7 @@ class ToolExecutor:
         self.shell_timeout = shell_timeout
         # None passes every tool result whole.
         self.max_result_chars = max_result_chars
+        self.enable_web_search = enable_web_search
 
         # Track usage for metrics.
         self.files_read: list[str] = []
@@ -440,6 +467,7 @@ class ToolExecutor:
         self.bash_command_count: int = 0
         self.glob_count: int = 0
         self.grep_count: int = 0
+        self.web_search_count: int = 0
 
         # Finish tool state. `finished` is the latch the agent loop polls
         # after each turn's tool calls; `finish_summary` is telemetry only
@@ -574,6 +602,10 @@ class ToolExecutor:
                     arguments.get("glob"),
                     arguments.get("output_mode", "files_with_matches"),
                 )
+            elif tool_name == "web_search":
+                if not self.enable_web_search:
+                    return "Error: web_search is disabled for this run"
+                return self._web_search(arguments.get("query", ""), arguments.get("count", 10))
             elif tool_name == "finish":
                 if not self.enable_finish:
                     return "Error: finish tool is not enabled for this run"
@@ -602,6 +634,47 @@ class ToolExecutor:
             return f"Error: {type(e).__name__}: {e}"
 
     # ── Tool Implementations ──────────────────────────────────────────
+
+    def _web_search(self, query: str, count: int = 10) -> str:
+        """Search public pages from the host; the task sandbox stays offline."""
+        if not query.strip():
+            return "Error: query is required"
+        token = os.environ.get("BRAVE_SEARCH_API_KEY")
+        if not token:
+            return "Error: BRAVE_SEARCH_API_KEY is not configured"
+        try:
+            count = max(1, min(int(count), 10))
+        except (TypeError, ValueError):
+            count = 10
+
+        self.web_search_count += 1
+        response = httpx.get(
+            "https://api.search.brave.com/res/v1/web/search",
+            params={"q": query.strip(), "count": count, "country": "IN", "search_lang": "en"},
+            headers={"X-Subscription-Token": token, "Accept": "application/json"},
+            timeout=20.0,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        results = payload.get("web", {}).get("results", [])
+        return json.dumps(
+            {
+                "query": query.strip(),
+                "results": [
+                    {
+                        "title": item.get("title"),
+                        "url": item.get("url"),
+                        "snippet": item.get("description"),
+                        "age": item.get("age"),
+                        "page_age": item.get("page_age"),
+                    }
+                    for item in results[:count]
+                ],
+                "verification_note": "Search snippets are discovery leads; verify source pages before using claims or contacts.",
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
 
     def _bash(self, command: str) -> str:
         if not command:
@@ -963,5 +1036,6 @@ class ToolExecutor:
             "files_edited": self.files_edited,
             "glob_searches": self.glob_count,
             "grep_searches": self.grep_count,
+            "web_searches": self.web_search_count,
             "finish_called": self.finished,
         }

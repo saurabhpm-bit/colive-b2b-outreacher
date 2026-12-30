@@ -1,11 +1,11 @@
-"""Locates the LAB root (the directory that holds `tasks/`, `results/`, and `.env`)."""
+"""Locate the Colive project root (tasks/, results/, and .env)."""
 
 import os
 from pathlib import Path
 
 
 class LabRootError(RuntimeError):
-    """Raised when `LAB_ROOT` is unset and `lab_core` was not imported from a harvey-labs checkout."""
+    """Raised when no project root can be found."""
 
 
 def _source_checkout() -> Path | None:
@@ -16,13 +16,13 @@ def _source_checkout() -> Path | None:
 
 
 def root() -> Path:
-    """Returns `$LAB_ROOT` if set, else the harvey-labs checkout this package was imported from."""
-    if value := os.environ.get("LAB_ROOT"):
+    """Returns COLIVE_ROOT, legacy LAB_ROOT, or this source checkout."""
+    if value := os.environ.get("COLIVE_ROOT") or os.environ.get("LAB_ROOT"):
         return Path(value).expanduser().resolve()
     checkout = _source_checkout()
     if checkout is None:
         raise LabRootError(
-            "No LAB root found. Set LAB_ROOT=/path/to/lab-root (the directory containing tasks/)."
+            "No project root found. Set COLIVE_ROOT=/path/to/colive-b2b-outreacher (the directory containing tasks/)."
         )
     return checkout
 

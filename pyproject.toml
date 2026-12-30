@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lab-core"
-version = "1.5.0"
-description = "Harvey LAB: agent harness, sandbox, and rubric evaluation core for the Legal Agent Benchmark."
+version = "1.6.0"
+description = "Colive multi-use-case lead research harness for VAS, talent acquisition, B2B sales, and graduate living."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -42,7 +42,7 @@ dependencies = [
 mistral = ["mistralai>=2.0.0"]
 
 [project.urls]
-Repository = "https://github.com/harveyai/harvey-labs"
+Repository = "https://github.com/saurabhpm-bit/colive-b2b-outreacher"
 
 [dependency-groups]
 dev = [
@@ -54,6 +54,7 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["lab_core"]
+force-include = { "lab_core/colive/use_cases.json" = "lab_core/colive/use_cases.json" }
 
 [tool.hatch.build.targets.sdist]
 # Never ship the 3 GB tasks/ tree or results/ in an sdist.

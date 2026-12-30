@@ -1,0 +1,48 @@
+{
+  "title": "Research Graduate Living Institution Partnerships",
+  "work_type": "research",
+  "tags": [
+    "colive",
+    "lead-research",
+    "human-review"
+  ],
+  "instructions": "Research colleges and universities in Bengaluru, Hyderabad, Pune, and Mumbai for potential off-campus managed student-living partnerships. Identify institution fit, location, evidence of student/hostel/overflow relevance, likely senior sponsor and operational owner (Vice Chancellor, Chancellor, Director, Principal, Registrar, Student Welfare/Dean, Hostel/Estates, or Procurement). Produce an institution lead sheet and partnership brief. Use stable CSV columns: priority, institution, institution_type, city, student_or_program_evidence, accommodation_signal, senior_sponsor_name, senior_sponsor_role, operational_owner_name, operational_owner_role, work_email, work_phone, official_contact_route, source_url, checked_date, fit_rationale, confidence, verification_status, next_step. Use official institution pages for roles/contact routes wherever available; cite source URL, checked date, confidence, and unknowns. Never guess contact information. Do not claim outreach happened.",
+  "deliverables": {
+    "institution-leads.csv": "institution-leads.csv",
+    "institution-partnership-brief.md": "institution-partnership-brief.md"
+  },
+  "criteria": [
+    {
+      "id": "GL-001",
+      "title": "Evidence and source quality",
+      "deliverables": [
+        "institution-leads.csv"
+      ],
+      "match_criteria": "PASS if each material lead or candidate assessment is tied to supplied evidence or a source URL, facts are separated from hypotheses, and missing evidence is marked unknown. FAIL if unsupported claims are presented as facts."
+    },
+    {
+      "id": "GL-002",
+      "title": "Relevant fit and prioritisation",
+      "deliverables": [
+        "institution-leads.csv"
+      ],
+      "match_criteria": "PASS if the output ranks records using task-relevant fit criteria and gives a concise reason for each priority. FAIL if the ranking is unsupported or unrelated to the selected Colive use case."
+    },
+    {
+      "id": "GL-003",
+      "title": "Contact and privacy rules",
+      "deliverables": [
+        "institution-leads.csv"
+      ],
+      "match_criteria": "PASS if contact fields follow the use-case policy, no contact detail is guessed, and candidate/contact data is minimised. FAIL if private or inferred contact information is included."
+    },
+    {
+      "id": "GL-004",
+      "title": "Actionable handoff",
+      "deliverables": [
+        "institution-partnership-brief.md"
+      ],
+      "match_criteria": "PASS if the brief gives a human reviewer a clear next step, validation gaps, and a use-case-appropriate outreach or stakeholder plan. FAIL if it claims outreach happened or leaves the next step unclear."
+    }
+  ]
+}

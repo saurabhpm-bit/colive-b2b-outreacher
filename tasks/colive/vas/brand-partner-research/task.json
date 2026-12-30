@@ -1,0 +1,48 @@
+{
+  "title": "Research VAS Brand and Service Partners",
+  "work_type": "research",
+  "tags": [
+    "colive",
+    "lead-research",
+    "human-review"
+  ],
+  "instructions": "Research and qualify brands/service partners that could add useful value to Colive residents, properties, or community events. Prioritise Bengaluru, Hyderabad, Pune, and Mumbai. Produce a lead sheet and short account brief. Capture company, category, city coverage, resident/property fit, partnership signal, contact name/title only when officially sourced, work email or phone only when published for business use, source URL, checked date, confidence, verification status, and next step. Use stable CSV columns: priority, company, category, city_coverage, fit_rationale, partnership_signal, contact_name, contact_title, work_email, work_phone, public_contact_route, source_url, checked_date, confidence, verification_status, next_step. Never guess contact information. Treat web snippets as discovery evidence and flag them for human verification.",
+  "deliverables": {
+    "vas-leads.csv": "vas-leads.csv",
+    "vas-account-brief.md": "vas-account-brief.md"
+  },
+  "criteria": [
+    {
+      "id": "VAS-001",
+      "title": "Evidence and source quality",
+      "deliverables": [
+        "vas-leads.csv"
+      ],
+      "match_criteria": "PASS if each material lead or candidate assessment is tied to supplied evidence or a source URL, facts are separated from hypotheses, and missing evidence is marked unknown. FAIL if unsupported claims are presented as facts."
+    },
+    {
+      "id": "VAS-002",
+      "title": "Relevant fit and prioritisation",
+      "deliverables": [
+        "vas-leads.csv"
+      ],
+      "match_criteria": "PASS if the output ranks records using task-relevant fit criteria and gives a concise reason for each priority. FAIL if the ranking is unsupported or unrelated to the selected Colive use case."
+    },
+    {
+      "id": "VAS-003",
+      "title": "Contact and privacy rules",
+      "deliverables": [
+        "vas-leads.csv"
+      ],
+      "match_criteria": "PASS if contact fields follow the use-case policy, no contact detail is guessed, and candidate/contact data is minimised. FAIL if private or inferred contact information is included."
+    },
+    {
+      "id": "VAS-004",
+      "title": "Actionable handoff",
+      "deliverables": [
+        "vas-account-brief.md"
+      ],
+      "match_criteria": "PASS if the brief gives a human reviewer a clear next step, validation gaps, and a use-case-appropriate outreach or stakeholder plan. FAIL if it claims outreach happened or leaves the next step unclear."
+    }
+  ]
+}

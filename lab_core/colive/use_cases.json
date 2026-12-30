@@ -1,0 +1,93 @@
+{
+  "default": "b2b-sales",
+  "use_cases": {
+    "vas": {
+      "label": "VAS brand partnerships",
+      "default_task": "colive/vas/brand-partner-research",
+      "web_search_allowed": true,
+      "purpose": "Find consumer brands and service partners relevant to Colive residents, properties, and community events.",
+      "cities": [
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Mumbai"
+      ],
+      "buyer_roles": [
+        "Partnerships",
+        "Brand Alliances",
+        "Marketing",
+        "Business Development",
+        "Corporate Sales",
+        "Regional Sales"
+      ],
+      "contact_policy": "Use public business contact routes and work contact details only when published by the company for business use. Never guess a person's email or phone. Capture source URL and mark unverified details for review.",
+      "system_context": "Research potential brand partners for Colive's value-added services and resident experience. Prioritise practical fit (food, wellness, mobility, learning, payments, retail, entertainment, and local services), city presence, offer potential, and evidence of partnership capability. Do not invent contact details."
+    },
+    "talent-acquisition": {
+      "label": "Talent Acquisition",
+      "default_task": "colive/talent-acquisition/candidate-sourcing",
+      "web_search_allowed": false,
+      "purpose": "Structure and shortlist candidates from recruiter-authorized records supplied in the task packet.",
+      "cities": [
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Mumbai"
+      ],
+      "buyer_roles": [],
+      "contact_policy": "No public web search, public candidate discovery, or contact-detail enrichment. Use only candidate data supplied by an authorized ATS/export or recruiter-approved packet. Do not infer protected or sensitive traits. Keep candidate information to job-relevant fields and flag missing evidence.",
+      "system_context": "Support a recruiter with candidate sourcing from the authorized task packet only. Match candidates to supplied role criteria, cite supplied records for material claims, keep the assessment job-related, and identify missing or conflicting information. Do not search the public web or enrich personal contact details."
+    },
+    "b2b-sales": {
+      "label": "B2B employer housing sales",
+      "default_task": "colive/b2b-sales/employer-account-research",
+      "web_search_allowed": true,
+      "purpose": "Find employer accounts with a plausible need for managed accommodation for employees, project teams, transferees, or visiting staff.",
+      "cities": [
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Mumbai"
+      ],
+      "buyer_roles": [
+        "Human Resources",
+        "Administration",
+        "Workplace",
+        "Procurement",
+        "Mobility",
+        "Travel",
+        "Project Operations",
+        "Facilities"
+      ],
+      "contact_policy": "Prioritise company-published work contact details and official contact forms. Never guess a person's email or phone. Separate observed facts from fit hypotheses and cite the source URL.",
+      "system_context": "Research employers that may need managed accommodation for employees, project teams, transfers, or visiting staff in Colive's operating cities. Look for dated hiring, office expansion, project mobilisation, relocation, or workforce signals. Identify likely buyer functions, evidence, timing, and a concise account-specific conversation opener. Do not claim a partnership or contact anyone."
+    },
+    "graduate-living": {
+      "label": "B2B graduate living and institution partnerships",
+      "default_task": "colive/graduate-living/institution-partnership-research",
+      "web_search_allowed": true,
+      "purpose": "Find higher-education institutions and senior/operational stakeholders for student accommodation partnerships.",
+      "cities": [
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Mumbai"
+      ],
+      "buyer_roles": [
+        "Vice Chancellor",
+        "Chancellor",
+        "Director",
+        "Principal",
+        "Registrar",
+        "Student Welfare",
+        "Dean of Students",
+        "Hostel",
+        "Estates",
+        "Procurement",
+        "International Relations"
+      ],
+      "contact_policy": "Prefer official institution pages for role and work contact details. Never infer a personal email or phone. Record source URL, checked date, and confidence; mark missing contacts as unknown.",
+      "system_context": "Research colleges and universities that could benefit from off-campus managed student living. Prioritise institution location, student scale or relevant programs when evidenced, existing hostel/overflow context, leadership sponsor and operational owner. Target Vice Chancellor, Chancellor, Director, Principal, Registrar, Student Welfare/Dean, Hostel/Estates, Procurement, or equivalent roles. Use only institution-published work contact details and cite source URLs."
+    }
+  }
+}

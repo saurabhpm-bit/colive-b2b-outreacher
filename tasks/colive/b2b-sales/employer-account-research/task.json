@@ -1,0 +1,48 @@
+{
+  "title": "Research Employer Housing Accounts",
+  "work_type": "research",
+  "tags": [
+    "colive",
+    "lead-research",
+    "human-review"
+  ],
+  "instructions": "Research employers in Bengaluru, Hyderabad, Pune, and Mumbai that may need managed accommodation for employees, project teams, transferees, or visiting staff. Look for dated hiring, office expansion, relocation, or project mobilisation signals. Identify likely HR, Admin, Workplace, Procurement, Mobility, Travel, Facilities, or Project Operations buyers. Produce an account lead sheet and a concise account brief with evidence, source URL, checked date, confidence, public business contact route if officially published, and a tailored conversation opener. Use stable CSV columns: priority, company, industry, city, workforce_or_project_signal, signal_date, evidence_summary, likely_buyer_function, contact_name, contact_title, work_email, work_phone, public_contact_route, source_url, checked_date, fit_score, confidence, verification_status, conversation_opener, next_step. Do not guess contact information or claim outreach happened.",
+  "deliverables": {
+    "employer-leads.csv": "employer-leads.csv",
+    "employer-account-brief.md": "employer-account-brief.md"
+  },
+  "criteria": [
+    {
+      "id": "B2B-001",
+      "title": "Evidence and source quality",
+      "deliverables": [
+        "employer-leads.csv"
+      ],
+      "match_criteria": "PASS if each material lead or candidate assessment is tied to supplied evidence or a source URL, facts are separated from hypotheses, and missing evidence is marked unknown. FAIL if unsupported claims are presented as facts."
+    },
+    {
+      "id": "B2B-002",
+      "title": "Relevant fit and prioritisation",
+      "deliverables": [
+        "employer-leads.csv"
+      ],
+      "match_criteria": "PASS if the output ranks records using task-relevant fit criteria and gives a concise reason for each priority. FAIL if the ranking is unsupported or unrelated to the selected Colive use case."
+    },
+    {
+      "id": "B2B-003",
+      "title": "Contact and privacy rules",
+      "deliverables": [
+        "employer-leads.csv"
+      ],
+      "match_criteria": "PASS if contact fields follow the use-case policy, no contact detail is guessed, and candidate/contact data is minimised. FAIL if private or inferred contact information is included."
+    },
+    {
+      "id": "B2B-004",
+      "title": "Actionable handoff",
+      "deliverables": [
+        "employer-account-brief.md"
+      ],
+      "match_criteria": "PASS if the brief gives a human reviewer a clear next step, validation gaps, and a use-case-appropriate outreach or stakeholder plan. FAIL if it claims outreach happened or leaves the next step unclear."
+    }
+  ]
+}

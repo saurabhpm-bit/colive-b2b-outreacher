@@ -1,70 +1,52 @@
-<p align="center">
-  <img src="docs/assets/lab-hero.png" alt="Harvey LAB" width="100%">
-</p>
+# Colive B2B Outreacher
 
-<p align="center">
-  <strong>Legal Agent Benchmark (LAB): An open-source benchmark for evaluating agents on real legal work.</strong>
-</p>
+A single research harness with four selectable Colive workflows: **VAS brand partnerships**, **Talent Acquisition**, **B2B employer housing sales**, and **B2B graduate living**. Switch workflows with one CLI option, `--use-case`.
 
-<p align="center">
-  <a href="https://github.com/harveyai/harvey-labs/tags"><img alt="Latest version" src="https://img.shields.io/github/v/tag/harveyai/harvey-labs?display_name=tag&sort=semver&style=flat-square&label=version"></a>
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat-square">
-  <img alt="Legal practice areas" src="https://img.shields.io/badge/legal%20practice%20areas-24%20%2B%20contracting-0E7C7B?style=flat-square">
-  <img alt="Tasks" src="https://img.shields.io/badge/tasks-2010-4F46E5?style=flat-square">
-  <a href="https://github.com/harveyai/harvey-labs/actions/workflows/validate-task-schema.yml"><img alt="Test suite" src="https://github.com/harveyai/harvey-labs/actions/workflows/validate-task-schema.yml/badge.svg?branch=main"></a>
-</p>
+The project keeps the upstream harness's model adapters, agent loop, sandbox, document handling, and evaluation/reporting structure. Colive task profiles, evidence rules, and deliverable schemas sit on top of that shared core.
 
-Harvey LAB is an open-source project aimed at benchmarking LLM agents' abilities to perform legal work in realistic environments.
+## Choose a workflow
 
-LAB consists of two parts: a dataset of *tasks* containing agent instructions, documents, and rubrics as well as an *execution harness* for running and evaluating agents against those tasks.
+| Use case | Good for | Default task |
+|---|---|---|
+| `vas` | Brand/service partner leads for resident offers, amenities, and community value | `colive/vas/brand-partner-research` |
+| `talent-acquisition` | Candidate shortlist from authorized ATS or recruiter-provided records | `colive/talent-acquisition/candidate-sourcing` |
+| `b2b-sales` | Employer accounts that may need managed staff accommodation | `colive/b2b-sales/employer-account-research` |
+| `graduate-living` | Colleges/universities and leadership or operations contacts for student housing | `colive/graduate-living/institution-partnership-research` |
 
-LAB is an ongoing project and we expect to consistently add to and refine the task set and execution harness.
+The default city scope is Bengaluru, Hyderabad, Pune, and Mumbai. If you omit both `--task` and `--use-case`, the runner starts with the B2B Sales profile. Edit `lab_core/colive/use_cases.json` to change profile context, buyer functions, contact rules, or default workflows.
 
-Read the announcement post: [Introducing Harvey's Legal Agent Benchmark](https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark)
+## Quick start
 
-## Getting Started
+1. Install Python 3.12, `uv`, and Podman. Then run the existing setup:
 
-Start with the full walkthrough in **[docs/tutorial.md](docs/tutorial.md)** — it takes one realistic M&A data-room assignment end to end: setup, task inspection, agent run, scoring, report review, and comparison dashboards.
+   ```bash
+   bash scripts/setup.sh
+   ```
 
-## Use As A Library
+2. Copy `.env.example` to `.env`. Add the model provider key you use. For optional public web research in VAS, B2B Sales, or Graduate Living, add a Brave Search API key as `BRAVE_SEARCH_API_KEY=...`. Keep `.env` private.
 
-The harness and grader ship as the `lab-core` Python package (import name
-`lab_core`), built as a wheel on every [release](https://github.com/harveyai/harvey-labs/releases):
+3. Add approved task inputs to that workflow's `documents/` folder. TA runs must use recruiter-authorized candidate records only. Do not commit real candidate or prospect data.
 
-```bash
-uv add "lab-core @ https://github.com/harveyai/harvey-labs/releases/download/v1.5.0/lab_core-1.5.0-py3-none-any.whl"
-```
+4. Run the chosen workflow:
 
-Point it at a checkout of the tasks with `LAB_ROOT=/path/to/harvey-labs`; the
-`python -m lab_core.…` commands then work outside the repository. See [CONTRIBUTING.md](CONTRIBUTING.md#releasing-lab-core).
+   ```bash
+   uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case b2b-sales
+   ```
 
-Grading `.docx` output also needs the pandoc CLI, 3.5 or later, on `PATH`. On Linux, this
-runs the installer bundled in the wheel, the same one the sandbox image and CI use:
+   Replace `b2b-sales` with `vas`, `talent-acquisition`, or `graduate-living`. A custom task can be run with `--task colive/.../your-task`. Use `--no-web-search` to disable optional web research.
 
-```bash
-sudo sh "$(uv run python -c 'import lab_core, pathlib; print(pathlib.Path(lab_core.__file__).parent / "sandbox" / "install_pandoc.sh")')"
-```
+5. Review the run folder under `results/`. Outputs are written to `output/`, and `config.json`, `transcript.jsonl`, and `metrics.json` record how the run was configured and what it did.
 
-## Additional Documentation
+More setup and policy detail: [Colive use-case switch](docs/colive-use-cases.md).
 
-| Guide | Description |
-|---|---|
-| [Architecture](docs/architecture.md) | Task model, harness, tools, adapters, reports, and sweeps |
-| [Evaluation Methodology](docs/eval-strategies.md) | All-pass rubric scoring and LLM judge behavior |
-| [Contributing](CONTRIBUTING.md) | Add tasks, model adapters, evaluation improvements, and docs |
+## Research and contact policy
 
-## Citation
+Search results are discovery leads, not verified facts. Final outputs should label evidence, source URLs, checked dates, confidence, and unknowns. The workflows may use only business contact routes published for business use; they must not guess email addresses or phone numbers. The Talent Acquisition profile has no public web-search tool and must use only authorized candidate inputs.
 
-If you use Harvey LAB in your research, please cite it as:
+The runner produces research, lead sheets, and draft outreach material. It does not send emails, place calls, or write to a CRM.
 
-```bibtex
-@misc{harveylab2026,
-  title  = {{Harvey LAB}: The Legal Agent Benchmark},
-  author = {{Harvey AI}},
-  year   = {2026},
-  url    = {https://github.com/harveyai/harvey-labs},
-  note   = {Announcement: \url{https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark}}
-}
-```
+## Inherited benchmark material
 
-In the paper, also name the [release](https://github.com/harveyai/harvey-labs/releases) (for example `v1.3.0`) or commit you evaluated. Scores from different releases are not always comparable, and [`CHANGELOG.md`](CHANGELOG.md) lists each change that moves scores.
+This repository began as a legal-task benchmark. The existing benchmark engine and legal example corpus are retained for compatibility and regression work; those legal tasks are not Colive lead sources. Colive's default tasks are isolated under `tasks/colive/`.
+
+The inherited MIT license and its copyright notice are preserved. Refer to [LICENSE](LICENSE) for the exact terms.

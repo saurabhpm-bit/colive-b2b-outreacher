@@ -8,11 +8,13 @@ Usage:
 
 import argparse
 import json
+import os
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
 from lab_core import paths
+from lab_core.colive.use_cases import get_use_case, list_use_cases, load_profiles
 from lab_core.evaluation.run_eval import validate_task_config
 from lab_core.harness.adapters.anthropic import AnthropicAdapter
 from lab_core.harness.adapters.base import ModelAdapter
@@ -236,7 +238,11 @@ def _positive_int(value: str) -> int:
 
 parser = argparse.ArgumentParser(description="Run an agent evaluation")
 parser.add_argument("--model", required=True, help="Model identifier (e.g., claude-sonnet-5)")
-parser.add_argument("--task", required=True, help="Task ID (e.g., corporate-ma/review-data-room-red-flag-review)")
+parser.add_argument("--task", default=None, help="Task ID (defaults to the selected use-case workflow)")
+parser.add_argument("--use-case", choices=list_use_cases(), default=None,
+                    help="Colive workflow: vas, talent-acquisition, b2b-sales, or graduate-living")
+parser.add_argument("--web-search", action=argparse.BooleanOptionalAction, default=None,
+                    help="Enable optional Brave web search where the selected profile permits it; defaults on when a key is configured")
 parser.add_argument("--run-id", default=None, help="Unique run identifier (auto-generated if omitted)")
 parser.add_argument("--max-turns", type=int, default=200, help="Max agent loop turns")
 parser.add_argument("--temperature", type=float, default=0.0, help="Model temperature")
@@ -265,6 +271,22 @@ def main(args):
     force_utf8_stdio()
     paths.load_env()
 
+    if args.task is None and args.use_case is None:
+        args.use_case = load_profiles()["default"]
+    profile = get_use_case(args.use_case) if args.use_case else None
+    if args.task is None:
+        args.task = profile["default_task"]
+
+    search_key_available = bool(os.environ.get("BRAVE_SEARCH_API_KEY"))
+    web_search_enabled = bool(
+        profile and profile.get("web_search_allowed") and search_key_available
+        and args.web_search is not False
+    )
+    if args.web_search is True and not search_key_available:
+        parser.error("--web-search requires BRAVE_SEARCH_API_KEY in .env or the environment")
+    if args.web_search is True and not (profile and profile.get("web_search_allowed")):
+        parser.error("web search is unavailable for this profile; Talent Acquisition uses authorized inputs only")
+
     # Auto-generate run-id: task/model[-effort]/timestamp
     if args.run_id is None:
         model_short = args.model.split("/")[-1].replace(".", "-")
@@ -276,6 +298,13 @@ def main(args):
     # Load task
     print(f"Loading task: {args.task}")
     task = load_task(task_name=args.task)
+    if profile:
+        task["instructions"] = (
+            f"## Selected Colive use case: {profile['label']}\n\n"
+            f"{profile['system_context']}\n\n"
+            f"Contact policy: {profile['contact_policy']}\n\n"
+            f"Task instructions:\n{task['instructions']}"
+        )
 
     # Create output directory
     results_dir = paths.results_dir() / args.run_id
@@ -304,6 +333,8 @@ def main(args):
     config = {
         "model": args.model,
         "task": args.task,
+        "use_case": args.use_case,
+        "web_search_enabled": web_search_enabled,
         "run_id": args.run_id,
         "max_turns": args.max_turns,
         "temperature": args.temperature,
@@ -330,16 +361,30 @@ def main(args):
         shell_timeout=args.shell_timeout,
         enable_finish=args.enable_finish,
         max_result_chars=args.max_result_chars,
+        enable_web_search=web_search_enabled,
     )
 
     # Load tool definitions
-    tools = get_all_tool_definitions(enable_finish=args.enable_finish)
+    tools = get_all_tool_definitions(
+        enable_finish=args.enable_finish,
+        enable_web_search=web_search_enabled,
+    )
 
     # Build the system prompt: preamble (workspace + tools + conventions)
     # + skill manuals. Capabilities only — no task content. The per-task
     # instructions go in the first user message so the model treats them as
     # an assignment, not as additional ambient context.
     system_prompt = build_system_preamble(args.enable_finish)
+    colive_prompt_path = Path(__file__).resolve().parent / "colive_system_prompt.md"
+    if profile:
+        system_prompt += "\n\n" + colive_prompt_path.read_text(encoding="utf-8")
+    if web_search_enabled:
+        system_prompt += (
+            "\n\n## Optional public web search\n"
+            "Use web_search for targeted discovery. Treat titles and snippets as leads, "
+            "record the URL and checked date, and mark a detail unverified until supported "
+            "by an official source. Never guess contact details."
+        )
     if skill_names:
         skills_text = load_skills(skill_names)
         system_prompt += skills_text
