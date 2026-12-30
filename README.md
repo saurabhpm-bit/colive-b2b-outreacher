@@ -39,6 +39,17 @@ The default city scope is Bengaluru, Hyderabad, Pune, and Mumbai. If you omit bo
 
 More setup and policy detail: [Colive use-case switch](docs/colive-use-cases.md).
 
+## Open the local workbench
+
+The Streamlit workbench provides the use-case selector, city and brief fields, approved file uploads, run button, CSV preview, and downloads.
+
+```bash
+uv sync --extra app
+uv run --extra app streamlit run app.py
+```
+
+It runs locally and stores uploads and run artifacts under the ignored `results/workbench/` folder. The selected model provider processes the uploaded content. Review the contact and evidence policy before uploading candidate or prospect records.
+
 ## Research and contact policy
 
 Search results are discovery leads, not verified facts. Final outputs should label evidence, source URLs, checked dates, confidence, and unknowns. The workflows may use only business contact routes published for business use; they must not guess email addresses or phone numbers. The Talent Acquisition profile has no public web-search tool and must use only authorized candidate inputs.

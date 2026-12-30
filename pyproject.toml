@@ -40,6 +40,7 @@ dependencies = [
 # newer OpenTelemetry train than some downstream consumers can install; the
 # default judge pair (Claude + GPT) and every other provider work without it.
 mistral = ["mistralai>=2.0.0"]
+app = ["streamlit>=1.0.0"]
 
 [project.urls]
 Repository = "https://github.com/saurabhpm-bit/colive-b2b-outreacher"
@@ -58,7 +59,7 @@ force-include = { "lab_core/colive/use_cases.json" = "lab_core/colive/use_cases.
 
 [tool.hatch.build.targets.sdist]
 # Never ship the 3 GB tasks/ tree or results/ in an sdist.
-only-include = ["lab_core", "pyproject.toml", "README.md", "LICENSE"]
+only-include = ["lab_core", "app.py", "pyproject.toml", "README.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

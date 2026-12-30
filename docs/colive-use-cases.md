@@ -35,3 +35,12 @@ Never commit `.env`, API keys, candidate exports, or live prospect data. Keep `.
 - Label facts, hypotheses, and unknowns distinctly; preserve enough source evidence for a human to validate the lead.
 
 See each task's `instructions.md` and `documents/README.md` for its intake requirements and output shape.
+
+## Local workbench
+
+```bash
+uv sync --extra app
+uv run --extra app streamlit run app.py
+```
+
+The local workbench exposes the same profile switch and writes run artifacts under the ignored `results/workbench/` directory. It does not connect to CRM or send outreach.
