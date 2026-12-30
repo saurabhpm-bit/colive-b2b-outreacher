@@ -22,7 +22,7 @@ def root() -> Path:
     checkout = _source_checkout()
     if checkout is None:
         raise LabRootError(
-            "No project root found. Set COLIVE_ROOT=/path/to/colive-b2b-outreacher (the directory containing tasks/)."
+            "No project root found. Set COLIVE_ROOT (or legacy LAB_ROOT) to the directory containing tasks/."
         )
     return checkout
 
@@ -35,6 +35,24 @@ def results_dir() -> Path:
     return root() / "results"
 
 
+def relative_parts(identifier: str) -> list[str]:
+    """Reject absolute or ambiguous IDs before interpreting the namespace."""
+    parts = identifier.split("/")
+    if "\\" in identifier or ":" in identifier or any(
+        not part or part.endswith((".", " ")) for part in parts
+    ):
+        raise ValueError(f"Invalid relative identifier: {identifier!r}")
+    return parts
+
+
+def scoped_path(root: Path, identifier: str) -> Path:
+    """Keep a task or run inside its root without following directory aliases."""
+    target = root.resolve().joinpath(*relative_parts(identifier))
+    if target.resolve() != target:
+        raise ValueError(f"Linked paths are not supported: {identifier!r}")
+    return target
+
+
 def task_dir(task_name: str) -> Path:
     """Maps a task name such as `corporate-ma/draft-nda-markup` to its directory under `tasks/`."""
     parts = task_name.split("/")
@@ -42,7 +60,7 @@ def task_dir(task_name: str) -> Path:
         raise ValueError(
             f"Task name must have at least 2 parts (e.g., 'practice-area/task-slug'), got: {task_name}"
         )
-    return tasks_dir() / Path(*parts)
+    return scoped_path(tasks_dir(), task_name)
 
 
 def load_env() -> None:

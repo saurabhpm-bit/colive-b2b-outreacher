@@ -28,14 +28,15 @@ The Streamlit workbench starts a local subprocess for one selected workflow. The
 
 A useful example is an employer announcing 60 transfers. The announcement supports a transfer count. Only the employer can confirm how many people need accommodation, for how long and who pays. A useful lead preserves that distinction and gives the sales team a question to ask.
 
+The runner checks that every Colive task belongs to the selected team. Each workbench visit starts with new controls and stages only that visit’s uploads. Verify these guarantees using the [runner tests](tests/test_colive_workflows.py) and [switch tests](tests/test_colive_workbench.py). See [repository checks](CONTRIBUTING.md#repository-checks) for the commands.
+
 ## Decisions for the next iteration
 
 | Priority | Change to consider | Completion criterion |
 | --- | --- | --- |
-| 1 | Bind the task to its profile and isolate workbench inputs on a team switch | A mismatched task is rejected before tools are enabled. Changing teams clears files, brief and previous results or asks the user to keep them. |
-| 2 | Make the output contract executable | A run reports missing files, incorrect headers and unsupported contact data before a sheet is marked ready for review. |
-| 3 | Make research reproducible | Store a safe snapshot of the resolved brief, prompt and task versions and input references with the run. Replaying a run identifies the same evidence. |
-| 4 | Add a reviewed handoff to the CRM | The reviewer can preview matches, exclusions and changes. Repeating an approved handoff cannot create a duplicate. TA records remain outside sales exports. |
+| 1 | Make the output contract executable | A run reports missing files, incorrect headers and unsupported contact data before a sheet is marked ready for review. |
+| 2 | Make research reproducible | Store a safe snapshot of the resolved brief, prompt and task versions and input references with the run. Replaying a run identifies the same evidence. |
+| 3 | Add a reviewed handoff to the CRM | The reviewer can preview matches, exclusions and changes. Repeating an approved handoff cannot create a duplicate. TA records remain outside sales exports. |
 
 These are proposed improvements. [Integration design](docs/integrations.md) separates available capabilities from planned work. [Security and data handling](SECURITY.md) and [operations](docs/operations.md) cover local storage, external processing, interrupted runs and common failures.
 

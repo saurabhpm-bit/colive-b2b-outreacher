@@ -9,6 +9,7 @@ Use the [developer guide](DEVELOPMENT.md) for the current implementation and the
 | [8e051e8](https://github.com/saurabhpm-bit/colive-b2b-outreacher/commit/8e051e8c2899672ecf37e5829941cc68bbb99ddb) | Added four team profiles, task rubrics and optional public search. Colive task results have different inputs and criteria from inherited legal examples. |
 | [32e8d8f](https://github.com/saurabhpm-bit/colive-b2b-outreacher/commit/32e8d8fc152b7ca1d87d4997b5c481a1c2f2b05c) | Added the Streamlit workbench. City choices, team brief and uploaded files can change the assignment for each run. |
 | [60d8e0c](https://github.com/saurabhpm-bit/colive-b2b-outreacher/commit/60d8e0c1162216328a69a8e491bc033655c40d0a) | Clarified provider key placeholders in the local environment template. |
+| Workflow isolation | Team changes reset active inputs and results. Each UI run stages only its uploads. Task-only Colive runs inherit team rules with search off by default. Mismatched tasks and reused run IDs are rejected. The locked install includes Streamlit through the app extra. |
 
 ## Inherited LAB score history
 

@@ -12,7 +12,7 @@ Help a recruiter review approved applications, referrals or ATS records against 
 
 A job brief with essential criteria and recruiter-approved candidate records. Keep a stable candidate reference and include only role-relevant evidence. Use fictional records for development.
 
-Public web search is disabled. Use the TA profile with this task and clear previous uploads before switching workflows.
+Public web search is disabled. Select TA before uploading authorised records. Switching workflows clears the active form and results. Saved run files remain on disk.
 
 ## Example workbench brief
 

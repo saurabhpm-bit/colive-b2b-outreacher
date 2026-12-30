@@ -7,9 +7,9 @@ Colive Research Desk is a local workbench. It has no application sign-in, team a
 ## Before a run
 
 - Keep credentials in process variables or a private `.env`. Commit only empty placeholders in [.env.example](.env.example). Avoid pasting keys in briefs, uploads, screenshots or support requests.
-- Use fictional or redacted examples in Git. `results/` is ignored by Git. The task folders under `tasks/` are part of the source tree. The workbench copies their contents into each run. Use the workbench uploader or a [private CLI root](docs/tutorial.md#run-the-same-example-from-the-cli) for live inputs.
-- Open a fresh session for recruiting. Choose the TA profile before selecting files. Supply an authorised job brief and relevant records only. Keep applicant records out of public search, commercial workflows and sales exports.
-- With the CLI, select the matching profile and task. The runner accepts cross-team combinations. A profile configured for search could otherwise receive the wrong packet.
+- Use fictional or redacted examples in Git. `results/` is ignored by Git. The task folders under `tasks/` are part of the source tree. The workbench stages the selected `task.json` and current uploads. CLI runs read the selected task’s `documents/` directory. Use the workbench uploader or a [private CLI root](docs/tutorial.md#run-the-same-example-from-the-cli) for live inputs.
+- Choose the TA profile before selecting files. Team changes clear the active workbench, including previous uploads and results. Saved run folders remain accessible to local users with file permissions. Supply an authorised job brief and relevant records only. Keep applicant records out of public search, commercial workflows and sales exports.
+- With the CLI, select the matching profile and task. The runner rejects cross-team combinations and prevents reusing a run directory. Check the files you supply, as their contents cannot establish team ownership automatically.
 - Use public search only with material suitable for external queries. For private input packets, keep it off. The model chooses the query text and the current executor has no query redactor.
 
 ## Data flows

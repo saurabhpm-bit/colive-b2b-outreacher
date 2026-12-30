@@ -13,9 +13,9 @@ Use the team selector to choose the decision you need to make. Each link below o
 
 ## Workbench
 
-1. Select the team first. When changing teams, clear previous uploads and brief text, and check the label on any previous results. For TA, start a fresh session if you have been working with commercial files.
+1. Select the team first. Switching teams clears uploads, the brief and displayed results and restores default cities, model and search settings. Switching back starts fresh too. Saved runs stay on disk.
 2. Choose among Bengaluru, Hyderabad, Pune and Mumbai. Name the locality, scope, time window and exclusions in the brief. A city choice guides the model. Review the actual rows for compliance.
-3. Add approved files. The workbench accepts CSV, XLSX, DOCX, PDF, PPTX and TXT up to 20 MiB per file. It copies the default task folder, including pre-existing input files, into the run.
+3. Add approved files. The workbench accepts CSV, XLSX, DOCX, PDF, PPTX and TXT up to 20 MiB per file. The workbench stages only the selected task definition and files uploaded during this visit.
 4. Check the model and public search setting. Search can start enabled if a Brave key is configured. For private packets, switch it off. The selected model may still process supplied text.
 5. Click **Run research**. Review the CSV and Markdown brief together. The workbench lets you download every top-level output file. The [operations guide](operations.md) explains how to recover a previous run.
 

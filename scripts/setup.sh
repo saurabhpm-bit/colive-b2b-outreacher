@@ -169,7 +169,7 @@ fi
 # ── 2. uv sync ───────────────────────────────────────────────────────
 
 log "syncing Python dependencies…"
-uv sync --quiet --all-extras
+uv sync --quiet --locked --all-extras
 ok "Python deps synced"
 
 # ── 3. pandoc ────────────────────────────────────────────────────────
@@ -363,9 +363,7 @@ if [ "$UV_FRESHLY_INSTALLED" = "1" ]; then
     echo
 fi
 
-echo "Try a run:"
+echo "Start Colive Research Desk after configuring your model key in .env"
 echo
-echo "  uv run python -m lab_core.harness.run \\"
-echo "    --model anthropic/claude-sonnet-4-6 \\"
-echo "    --task corporate-ma/review-data-room-red-flag-review"
+echo "  uv run --locked --extra app streamlit run app.py --server.address 127.0.0.1"
 echo

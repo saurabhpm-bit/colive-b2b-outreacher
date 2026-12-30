@@ -18,8 +18,8 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install dependencies
-        # No extras on purpose: the suite must pass without optional provider SDKs.
-        run: uv sync --locked
+        # Exercise Streamlit switching while keeping optional provider SDKs out.
+        run: uv sync --locked --extra app
 
       - name: Install pandoc
         run: sudo sh lab_core/sandbox/install_pandoc.sh

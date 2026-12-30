@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from lab_core import paths
-from lab_core.colive.use_cases import get_use_case, list_use_cases, load_profiles
+from lab_core.colive.use_cases import list_use_cases, resolve_workflow, task_owner
 from lab_core.evaluation.run_eval import validate_task_config
 from lab_core.harness.adapters.anthropic import AnthropicAdapter
 from lab_core.harness.adapters.base import ModelAdapter
@@ -43,7 +43,7 @@ def load_task(task_name: str) -> dict:
     """
     task_dir = paths.task_dir(task_name)
 
-    config_path = task_dir / "task.json"
+    config_path = paths.scoped_path(task_dir, "task.json")
     if not config_path.exists():
         raise FileNotFoundError(f"task.json not found: {config_path}")
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -57,12 +57,14 @@ def load_task(task_name: str) -> dict:
     docs_dir = task_dir / "documents"
     if config.get("docs_dir"):
         docs_dir = (task_dir / config["docs_dir"]).resolve()
-    if not docs_dir.exists():
+    if task_owner(task_name) and docs_dir.resolve() != task_dir / "documents":
+        raise ValueError("Colive documents must belong to the selected task")
+    if not docs_dir.is_dir():
         raise FileNotFoundError(f"Documents directory not found: {docs_dir}")
 
     # Instructions — inline in task.json, otherwise from instructions.md.
     if not (instructions := config.get("instructions")):
-        instructions_path = task_dir / "instructions.md"
+        instructions_path = paths.scoped_path(task_dir, "instructions.md")
         if not instructions_path.exists():
             raise ValueError(f"No instructions found in task.json or {instructions_path}")
         instructions = instructions_path.read_text(encoding="utf-8")
@@ -240,9 +242,9 @@ parser = argparse.ArgumentParser(description="Run an agent evaluation")
 parser.add_argument("--model", required=True, help="Model identifier (e.g., claude-sonnet-5)")
 parser.add_argument("--task", default=None, help="Task ID (defaults to the selected use-case workflow)")
 parser.add_argument("--use-case", choices=list_use_cases(), default=None,
-                    help="Colive workflow: vas, talent-acquisition, b2b-sales, or graduate-living")
+                    help="Select a Colive workflow. An explicit task must belong to it.")
 parser.add_argument("--web-search", action=argparse.BooleanOptionalAction, default=None,
-                    help="Enable optional Brave web search where the selected profile permits it; defaults on when a key is configured")
+                    help="Enable Brave search for eligible profiles with a key. Task-only runs default to off.")
 parser.add_argument("--run-id", default=None, help="Unique run identifier (auto-generated if omitted)")
 parser.add_argument("--max-turns", type=int, default=200, help="Max agent loop turns")
 parser.add_argument("--temperature", type=float, default=0.0, help="Model temperature")
@@ -271,27 +273,27 @@ def main(args):
     force_utf8_stdio()
     paths.load_env()
 
-    if args.task is None and args.use_case is None:
-        args.use_case = load_profiles()["default"]
-    profile = get_use_case(args.use_case) if args.use_case else None
-    if args.task is None:
-        args.task = profile["default_task"]
+    task_only = args.task is not None and args.use_case is None
+    try:
+        args.use_case, args.task, profile = resolve_workflow(args.use_case, args.task)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     search_key_available = bool(os.environ.get("BRAVE_SEARCH_API_KEY"))
-    web_search_enabled = bool(
-        profile and profile.get("web_search_allowed") and search_key_available
-        and args.web_search is not False
-    )
+    # Inferring the team must never turn on network access for existing task-only jobs.
+    eligible = bool(profile and profile.get("web_search_allowed"))
+    if args.web_search is True and not eligible:
+        parser.error("web search is unavailable for this workflow")
     if args.web_search is True and not search_key_available:
         parser.error("--web-search requires BRAVE_SEARCH_API_KEY in .env or the environment")
-    if args.web_search is True and not (profile and profile.get("web_search_allowed")):
-        parser.error("web search is unavailable for this profile; Talent Acquisition uses authorized inputs only")
+    requested = args.web_search if args.web_search is not None else not task_only
+    web_search_enabled = eligible and search_key_available and requested
 
     # Auto-generate run-id: task/model[-effort]/timestamp
     if args.run_id is None:
         model_short = args.model.split("/")[-1].replace(".", "-")
         effort_suffix = f"-{args.reasoning_effort}" if args.reasoning_effort else ""
-        ts = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
+        ts = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S-%f")
         model_dir = f"{model_short}{effort_suffix}"
         args.run_id = f"{args.task}/{model_dir}/{ts}"
 
@@ -307,13 +309,25 @@ def main(args):
         )
 
     # Create output directory
-    results_dir = paths.results_dir() / args.run_id
+    results_root = paths.results_dir().resolve()
+    results_dir = paths.scoped_path(results_root, args.run_id)
+    for parent in results_dir.parents:
+        if parent == results_root:
+            break
+        if (parent / "config.json").exists() or (parent / "workspace").is_dir():
+            parser.error("A run ID cannot be nested inside an existing run.")
+    # Reserve the directory atomically. Reusing an ID would mount old scratch
+    # files and deliverables in the new workflow.
+    try:
+        results_dir.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        parser.error("Run ID already exists. Choose a new --run-id or omit it.")
     output_dir = results_dir / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir()
 
     # Workspace directory (scratch space for intermediate files)
     workspace_dir = results_dir / "workspace"
-    workspace_dir.mkdir(parents=True, exist_ok=True)
+    workspace_dir.mkdir()
 
     # Resolve skills (default: all available)
     skill_names = DEFAULT_SKILLS if args.skills is None else args.skills

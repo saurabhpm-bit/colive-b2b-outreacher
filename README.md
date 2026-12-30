@@ -27,8 +27,10 @@ cp -n .env.example .env
 Set the model and its provider key in your local `.env`. For public discovery, add `BRAVE_SEARCH_API_KEY`. Talent Acquisition uses recruiter-approved files only. Start the workbench with the app extra.
 
 ```bash
-uv run --extra app streamlit run app.py --server.address 127.0.0.1
+uv run --locked --extra app streamlit run app.py --server.address 127.0.0.1
 ```
+
+Changing teams clears uploads, brief, settings and results, even when returning to a team. Only files uploaded during the current visit enter the run. Saved runs stay on disk.
 
 Try the [fictional employer example](docs/tutorial.md#run-the-example-in-the-workbench) first. The workbench keeps local copies under `results/workbench/`. The configured model can receive document text. Public search sends queries to Brave when enabled. Read the [data handling guide](SECURITY.md) before using live records.
 
@@ -40,7 +42,7 @@ For an example using a configured search key and a supported model, run
 uv run python -m lab_core.harness.run --model openai/gpt-5 --use-case b2b-sales --web-search
 ```
 
-For document-only runs, supply evidence and pass `--no-web-search`. A model connection is still required. Use `--use-case` for Colive runs. Passing only `--task` skips the profile and its operating rules. See [configuration](docs/configuration.md) for the full selection logic.
+For document-only runs, supply evidence and pass `--no-web-search`. A model connection is still required. Choose a team with `--use-case`. A `colive/...` task supplied alone inherits its team’s policies and defaults to search off. Mismatched selectors are rejected. See [configuration](docs/configuration.md) for the full selection logic.
 
 Look in the printed run directory under `results/`. Compare the files in `output/` with the [expected columns and filenames](docs/data-contracts.md). The workbench and CLI do not grade outputs automatically. [Evaluation and reports](docs/eval-strategies.md) explains how to do that separately.
 

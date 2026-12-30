@@ -40,7 +40,7 @@ dependencies = [
 # newer OpenTelemetry train than some downstream consumers can install; the
 # default judge pair (Claude + GPT) and every other provider work without it.
 mistral = ["mistralai>=2.0.0"]
-app = ["streamlit>=1.0.0"]
+app = ["streamlit>=1.69.0"]
 
 [project.urls]
 Repository = "https://github.com/saurabhpm-bit/colive-b2b-outreacher"

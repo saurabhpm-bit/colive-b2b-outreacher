@@ -15,19 +15,23 @@ def _pyproject_version() -> str:
     return pyproject["project"]["version"]
 
 
-def test_readme_install_command_matches_pyproject_version():
-    """The README pins a release, so it goes stale unless it moves with the version bump.
+def test_workbench_install_matches_lockfile():
+    """Colive ships a source checkout plus the app extra."""
+    lock = tomllib.loads((BENCH_ROOT / "uv.lock").read_text(encoding="utf-8"))
+    (project,) = [p for p in lock["package"] if p["name"] == "lab-core"]
+    assert project["version"] == _pyproject_version()
+    assert {"name": "streamlit"} in project["optional-dependencies"]["app"]
+    assert any(p["name"] == "streamlit" for p in lock["package"])
+    readme = (BENCH_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "uv run --locked --extra app streamlit run app.py" in readme
 
-    CONTRIBUTING's copy of this command uses a vX.Y.Z placeholder, which cannot rot.
-    The README gives a copy-pasteable URL instead, so nothing but a check keeps it
-    current, and a stale one installs an older release than the repository ships.
-    """
+
+def test_readme_install_command_matches_pyproject_version():
+    """Any published wheel links must still match the project version."""
     version = _pyproject_version()
     readme = (BENCH_ROOT / "README.md").read_text(encoding="utf-8")
 
     found = _WHEEL_URL_RE.findall(readme)
-    assert found, "no lab_core wheel install command found in README.md"
-
     stale = [(tag, wheel) for tag, wheel in found if tag != version or wheel != version]
     assert not stale, (
         f"README install command points at {stale} but pyproject.toml is {version!r}. "

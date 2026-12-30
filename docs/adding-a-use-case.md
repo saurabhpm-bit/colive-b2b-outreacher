@@ -115,7 +115,8 @@ For a sample input, use a local text file with “Fictional site P1, Pune. The i
 ### 4. Expose the workflow
 
 - Restart Streamlit after editing the registry. The selector and CLI choices are derived from the registry. No new adapter, runner or team-specific page is needed for this example.
-- Review [app.py](../app.py) for the fixed “four growth workflows” subtitle, generic brief example, TA-specific checks and the disabled-search message. Update [runner help text](../lab_core/harness/run.py) if it still lists only the original teams. These strings do not populate the selector.
+- Check the instructions and the disabled-search message in [app.py](../app.py). Run the [switch tests](../tests/test_colive_workbench.py) to check both directions with each existing team.
+- Add a fictional row to `SAMPLE_ROWS` in the [runner tests](../tests/test_colive_workflows.py). Align the header extraction and deliverable assertions with the new task’s output contract.
 - Update the [README](../README.md), [use-case guide](colive-use-cases.md), [column reference](data-contracts.md) and [change history](../CHANGELOG.md) when shipping the workflow.
 - A new data source, file type, CRM action or mandatory output validator needs code. Describe the new execution boundary and failure behaviour in [architecture](architecture.md) and [data handling](../SECURITY.md).
 

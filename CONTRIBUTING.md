@@ -25,13 +25,16 @@ Start with the [developer guide](DEVELOPMENT.md). Use [a new team profile](docs/
 The [Python checks](.github/workflows/python-checks.yml) and [offline suite](.github/workflows/validate-task-schema.yml) describe the repository’s automated checks. The locked sync depends on a current lockfile. See [dependency resolution](docs/operations.md#dependency-resolution). For Python or packaging work, the corresponding commands include
 
 ```bash
-uv sync --locked
+uv lock --check
+uv sync --locked --extra app
 uv run --no-sync ruff check .
 uv run --no-sync ty check
 uv run --no-sync pytest tests/ -v
 uv build --wheel
 uv run python scripts/check_wheel.py dist/lab_core-*.whl
 ```
+
+For a focused check, run `uv run --locked --extra app python -m pytest -q tests/test_colive_workflows.py tests/test_colive_workbench.py`. The app extra enables Streamlit tests for every ordered pair of teams, including return visits. Tests use fictional records and scripted responses.
 
 The offline suite checks task structure and shared infrastructure. It cannot establish the accuracy of a real prospect list. Optional live work requires configured providers. Use [the fictional example](docs/tutorial.md) to describe observed behaviour and [the evaluation guide](docs/eval-strategies.md) for score comparisons.
 

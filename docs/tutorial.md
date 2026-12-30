@@ -24,7 +24,7 @@ bash scripts/setup.sh
 cp -n .env.example .env
 ```
 
-At the Colive 1.6.0 metadata change, [uv.lock](../uv.lock) still listed `lab-core` 1.5.0 without Streamlit. Normal sync may update it locally. See [dependency resolution](operations.md#dependency-resolution) before relying on locked installs. The legal example printed by the bootstrap is inherited. Use the Colive commands below.
+The bootstrap installs the [locked dependencies](operations.md#dependency-resolution), including Streamlit. For a Python-only setup, run `uv sync --locked --extra app`. Running research also requires a working Podman sandbox and provider credentials.
 
 Open `.env` in your editor. For the example, set `OPENAI_API_KEY` to your own local credential and leave `COLIVE_MODEL=openai/gpt-5` if your account supports that model. You can instead choose a supported model and its matching key. The [configuration guide](configuration.md) explains the difference between the workbench and CLI.
 
@@ -33,7 +33,7 @@ To inspect the installed tasks and start the local interface, run
 ```bash
 uv run python -m lab_core.utils.list_tasks --area colive
 uv run python -m lab_core.utils.describe_task colive/b2b-sales/employer-account-research
-uv run --extra app streamlit run app.py --server.address 127.0.0.1
+uv run --locked --extra app streamlit run app.py --server.address 127.0.0.1
 ```
 
 ## Run the example in the workbench

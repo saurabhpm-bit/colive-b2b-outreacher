@@ -4,7 +4,7 @@
 
 ## What a task supplies
 
-Each [Colive task](../tasks/colive) has a `task.json` and a `documents/` directory. The `instructions.md` beside it helps people prepare and review a run. The `documents/README.md` inside the mount is visible to the agent and contains intake guidance. A README alone supplies no lead evidence.
+Each [Colive task](../tasks/colive) has a `task.json` and a `documents/` directory. The `instructions.md` beside it helps people prepare and review a run. The `documents/README.md` in a checked-out task provides intake guidance for the CLI. The workbench starts with an empty documents folder. A README alone supplies no lead evidence.
 
 | Key | How it is used |
 | --- | --- |
@@ -13,9 +13,9 @@ Each [Colive task](../tasks/colive) has a `task.json` and a `documents/` directo
 | `work_type`, `tags` | Discovery metadata. Current Colive tasks use `research`. |
 | `deliverables` | Inventory of expected outputs. Current entries map each filename to itself. The runner does not include this map in the model’s task instructions. |
 | `criteria` | Required non-empty list. Give each entry a unique `id`, descriptive `title`, `match_criteria` with pass and fail conditions, and a `deliverables` array of relevant filenames. Scoring uses the criterion-level filenames. |
-| `docs_dir` | Optional task-relative input directory. Keep workbench tasks self-contained. The UI only copies the selected folder and stages uploads under `documents/`. |
+| `docs_dir` | Omit this field or use `documents` for Colive tasks. Inputs must stay inside the selected task’s own documents directory. |
 
-The [validator](../lab_core/evaluation/run_eval.py) checks required keys before [load_task](../lab_core/harness/run.py) considers reading `instructions.md`. A missing `instructions` key fails validation. An empty value can trigger the fallback on the CLI. In the workbench an appended brief can replace that fallback. Keep the complete assignment inline.
+The [validator](../lab_core/evaluation/run_eval.py) checks required keys before [load_task](../lab_core/harness/run.py) considers reading `instructions.md`. A missing `instructions` key fails validation. An empty value can trigger the fallback on the CLI. The workbench requires non-empty inline instructions before adding a brief.
 
 ## Expected outputs
 

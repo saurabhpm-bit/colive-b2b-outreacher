@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from lab_core import paths
+from lab_core.colive.use_cases import task_owner
 from lab_core.evaluation.judge import Judge
 from lab_core.evaluation.report import generate_report
 from lab_core.evaluation.scoring import score_rubric
@@ -75,6 +76,22 @@ def validate_task_config(config: dict, task_path: Path) -> None:
             )
 
 
+def _evaluation_directory(run_id: str, task: str) -> Path:
+    """Check the original workflow before sending outputs to any judge."""
+    run_dir = paths.scoped_path(paths.results_dir(), run_id)
+    config_path = run_dir / "config.json"
+    owner = task_owner(task)
+    if config_path.is_file():
+        saved = json.loads(config_path.read_text(encoding="utf-8"))
+        if saved.get("task", task) != task or saved.get("use_case") not in (None, owner):
+            raise ValueError("The evaluation task does not match the original run")
+        if owner and not saved.get("task"):
+            raise ValueError("Colive evaluation requires the original task ID")
+    elif owner:
+        raise FileNotFoundError(f"Colive run configuration missing: {config_path}")
+    return run_dir
+
+
 def evaluate_run(run_id: str, task: str, judge: Judge, parallel: int = 6) -> dict:
     """Score a run against the rubric defined in task.json.
 
@@ -82,7 +99,7 @@ def evaluate_run(run_id: str, task: str, judge: Judge, parallel: int = 6) -> dic
     criteria_results, summary, cost, doc_coverage.
     """
     task_dir = paths.task_dir(task)
-    run_dir = paths.results_dir() / run_id
+    run_dir = _evaluation_directory(run_id, task)
 
     # Load task config
     config_path = task_dir / "task.json"
@@ -176,7 +193,7 @@ def evaluate_run_dual(
         raise ValueError("Dual evaluation requires two distinct judge models")
 
     per_judge: dict[str, dict] = {}
-    run_dir = paths.results_dir() / run_id
+    run_dir = _evaluation_directory(run_id, task)
     out_path = run_dir / "scores_dual.json"
     # A failed re-grade must not leave an earlier complete aggregate in place.
     out_path.unlink(missing_ok=True)

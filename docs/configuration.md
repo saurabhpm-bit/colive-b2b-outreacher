@@ -9,9 +9,10 @@
 | Neither selector | Registry `default`, currently `b2b-sales` | Default task of that profile |
 | `--use-case vas` | `vas` | `colive/vas/brand-partner-research` |
 | `--use-case vas --task colive/vas/brand-partner-research` | `vas` | The explicit task |
-| `--task colive/vas/brand-partner-research` alone | None | The explicit task runs without Colive profile text, Colive system rules or the search tool |
+| `--task colive/vas/brand-partner-research` alone | `vas`, inferred | The explicit task with VAS operating rules. Search defaults to off. |
+| A non-Colive `--task` alone | None | The legacy task without a Colive profile |
 
-Use `--use-case` for every Colive agent run. The runner permits a task from a different profile with an explicit `--task`. The selected **profile** then governs search access. Keep the task and profile aligned, especially with candidate data. The evaluator has its own `--task` argument and does not run the agent.
+The runner rejects unknown Colive teams and profile/task mismatches before opening documents. Use `colive/<team>/<task>` for all tasks belonging to a team. Both evaluation modes check the task against the saved run configuration before grading.
 
 ## Profile fields
 
@@ -26,20 +27,21 @@ The [loader](../lab_core/colive/use_cases.py) reads a JSON object with two keys.
 | `buyer_roles` | array of strings | Reference data. The runner does not insert this list in the prompt. Include essential roles in the assignment or context. |
 | `system_context` | string | Included in the first user message despite its field name |
 | `contact_policy` | string | Included in the first user message. This text guides the model. There is no automatic contact filter on export. |
-| `web_search_allowed` | boolean | Determines eligibility for the UI control and runner tool. Absence disables search. A quoted string such as `"false"` is truthy in Python. |
+| `web_search_allowed` | boolean | Determines eligibility for the UI control and runner tool. Absence disables search. A quoted string such as `"false"` fails validation. |
 
-There is no full profile schema validator. Keep the registry and the task instructions consistent, particularly for cities and roles. Changing `COLIVE_ROOT` redirects tasks, results and `.env`. The registry and shared prompts still come from the imported package.
+The loader checks the default profile, task ownership and search flags. It rejects public search for Talent Acquisition. Keep the registry and the task instructions consistent, particularly for cities and roles. Changing `COLIVE_ROOT` redirects tasks, results and `.env`. The registry and shared prompts still come from the imported package.
 
 ## Public search
 
 | Profile allows search | Brave key available | CLI choice | Result |
 | --- | --- | --- | --- |
-| Yes | Yes | Omitted or `--web-search` | Search tool available. The model decides whether to call it. |
+| Yes | Yes | Omitted with a selected or default profile, or explicit `--web-search` | Search tool available. The model decides whether to call it. |
+| Yes | Yes | Omitted for `--task` alone | Tool disabled |
 | Any | Any | `--no-web-search` | Tool disabled |
 | No | Any | Omitted | Tool disabled |
 | Yes | No | Omitted | Tool disabled |
-| No, or no active profile | Yes | `--web-search` | Argument error |
-| Any | No | `--web-search` | Argument error for missing key |
+| No, or no active profile | Any | `--web-search` | Argument error |
+| Yes | No | `--web-search` | Argument error for missing key |
 
 In the current workbench, eligible profiles start with search checked when a key exists. Uncheck it for internal documents. TA has `web_search_allowed: false`. Search is disabled in both the model’s tool definitions and executor dispatch when the runner resolves it to off. The separate model API still operates.
 
@@ -64,7 +66,7 @@ Use `uv run python -m lab_core.harness.run --help` for the installed options. Th
 
 | Option | Default and effect |
 | --- | --- |
-| `--run-id` | Generated automatically. Choose a fresh relative name to avoid mixing files. |
+| `--run-id` | Generated automatically. Supply a fresh relative path. Reusing a run directory is rejected. |
 | `--max-turns`, `--shell-timeout` | 200 agent turns and 60 seconds per shell command. The UI wraps the full subprocess in a separate 60-minute timeout. |
 | `--max-result-chars` | No truncation by default. A positive limit keeps the start and end of long tool results. |
 | `--temperature`, `--reasoning-effort` | 0.0 and unset. Provider support varies. |

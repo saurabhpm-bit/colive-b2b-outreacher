@@ -1,13 +1,12 @@
 """Local Colive research workbench.
 
-Run with: uv run --extra app streamlit run app.py
+Run with: uv run --locked --extra app streamlit run app.py
 """
 
 from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import uuid
@@ -87,7 +86,7 @@ st.markdown(
     """
     <div class="hero">
       <h1>Colive Research Desk</h1>
-      <p>Find, qualify, and prepare leads for Colive's four growth workflows.</p>
+      <p>Switching teams clears the current inputs and results. Saved runs stay on this device.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -102,7 +101,15 @@ with left:
         index=default_index,
         format_func=lambda key: profiles[key]["label"],
         label_visibility="collapsed",
+        key="colive_team",
     )
+    # Every visit gets fresh widget IDs, even A → B → A. Late upload events
+    # and button clicks from a previous visit must not affect the next one.
+    if st.session_state.get("active_team") != selected_case:
+        st.session_state["active_team"] = selected_case
+        st.session_state["visit"] = uuid.uuid4().hex
+        st.session_state.pop("colive_last_run", None)
+    visit = st.session_state["visit"]
     profile = profiles[selected_case]
     st.write(profile["purpose"])
     cities = st.multiselect(
@@ -110,11 +117,13 @@ with left:
         profile.get("cities", []),
         default=profile.get("cities", []),
         help="Choose the cities relevant to this run.",
+        key=f"cities-{visit}",
     )
     extra_brief = st.text_area(
         "What should the agent focus on?",
-        placeholder="For example: prioritize employers hiring 100+ roles near Whitefield and ORR.",
+        placeholder="Describe the scope, evidence to look for and exclusions.",
         height=115,
+        key=f"brief-{visit}",
     )
 
 with right:
@@ -123,6 +132,7 @@ with right:
         "Model",
         value=os.environ.get("COLIVE_MODEL", "openai/gpt-5"),
         help="Use a model ID supported by the harness and configure its provider key in .env.",
+        key=f"model-{visit}",
     )
     web_search = False
     if profile.get("web_search_allowed"):
@@ -132,17 +142,19 @@ with right:
             value=search_key_ready,
             disabled=not search_key_ready,
             help="Search is enabled only when BRAVE_SEARCH_API_KEY is configured.",
+            key=f"search-{visit}",
         )
         if not search_key_ready:
             st.caption("Add BRAVE_SEARCH_API_KEY to .env to enable public discovery.")
     else:
-        st.info("This workflow uses approved candidate records only. Public web search is disabled.")
+        st.info("This workflow uses approved files only. Public web search is disabled.")
 
     uploaded_files = st.file_uploader(
         "Add approved source files",
         type=ALLOWED_UPLOAD_TYPES,
         accept_multiple_files=True,
         help="Accepted: CSV, Excel, Word, PDF, PowerPoint, and text. Maximum 20 MB per file.",
+        key=f"uploads-{visit}",
     )
     if selected_case == "talent-acquisition" and not uploaded_files:
         st.caption("Add an authorized role brief and candidate packet. Without them, the run can prepare an intake checklist.")
@@ -165,16 +177,23 @@ def launch_workflow(
     run_key = f"ui-{use_case}-{uuid.uuid4().hex[:10]}"
     work_root = PROJECT_ROOT / "results" / "workbench" / run_key
     project_root = work_root / "project"
-    project_root.mkdir(parents=True, exist_ok=True)
-
-    task_name = profiles[use_case]["default_task"]
-    source_task = PROJECT_ROOT / "tasks" / task_name
+    selected = profiles[use_case]
+    if use_search and not selected.get("web_search_allowed"):
+        raise ValueError("Public search is disabled for this workflow.")
+    task_name = selected["default_task"]
+    # Stage the assignment and the current uploads only. In particular, don't
+    # copy packets that a CLI user may have left in the checkout.
+    source = paths.scoped_path(PROJECT_ROOT / "tasks", f"{task_name}/task.json")
+    task_config = json.loads(source.read_text(encoding="utf-8"))
+    if not task_config.get("instructions"):
+        raise ValueError("Workbench tasks require inline instructions.")
+    if task_config.get("docs_dir", "documents") != "documents":
+        raise ValueError("Workbench inputs must use the task's documents directory.")
+    work_root.mkdir(parents=True, exist_ok=False)
     target_task = project_root / "tasks" / task_name
-    target_task.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source_task, target_task)
+    target_task.mkdir(parents=True)
 
     task_json_path = target_task / "task.json"
-    task_config = json.loads(task_json_path.read_text(encoding="utf-8"))
     run_context = []
     if target_cities:
         run_context.append("Selected target cities: " + ", ".join(target_cities) + ".")
@@ -182,10 +201,10 @@ def launch_workflow(
         run_context.append("Additional team brief: " + brief.strip())
     if run_context:
         task_config["instructions"] += "\n\n" + "\n".join(run_context)
-        task_json_path.write_text(json.dumps(task_config, indent=2) + "\n", encoding="utf-8")
+    task_json_path.write_text(json.dumps(task_config, indent=2) + "\n", encoding="utf-8")
 
     documents_dir = target_task / "documents"
-    documents_dir.mkdir(parents=True, exist_ok=True)
+    documents_dir.mkdir()
     for index, upload in enumerate(uploads or [], start=1):
         if upload.size > MAX_UPLOAD_BYTES:
             raise ValueError(f"{upload.name} exceeds the 20 MB upload limit.")
@@ -208,6 +227,8 @@ def launch_workflow(
     ]
     env = os.environ.copy()
     env["COLIVE_ROOT"] = str(project_root)
+    if not use_search:
+        env.pop("BRAVE_SEARCH_API_KEY", None)
     completed = subprocess.run(
         command,
         cwd=PROJECT_ROOT,
@@ -219,22 +240,23 @@ def launch_workflow(
     )
     output_dir = project_root / "results" / run_key / "output"
     return {
+        "use_case": use_case,
         "run_key": run_key,
         "work_root": work_root,
         "output_dir": output_dir,
         "returncode": completed.returncode,
-        "stdout": completed.stdout,
-        "stderr": completed.stderr,
+        "details": (completed.stderr or completed.stdout)[-12000:] if completed.returncode else "",
     }
 
 
 run_col, status_col = st.columns([1, 2])
 with run_col:
-    start_run = st.button("Run research", type="primary", use_container_width=True)
+    start_run = st.button("Run research", type="primary", width="stretch", key=f"run-{visit}")
 with status_col:
     st.caption("The run uses the selected profile, approved files, and the shared Colive agent harness.")
 
 if start_run:
+    st.session_state.pop("colive_last_run", None)
     if not model.strip():
         st.error("Enter a model ID before starting.")
     else:
@@ -248,8 +270,9 @@ if start_run:
                     uploaded_files,
                     web_search,
                 )
-            st.session_state["colive_last_run"] = result
-            st.session_state["colive_last_case"] = selected_case
+            if st.session_state["visit"] != visit:
+                st.stop()
+            st.session_state["colive_last_run"] = (visit, result)
             if result["returncode"] == 0:
                 st.success(f"Run complete: {result['run_key']}")
             else:
@@ -259,25 +282,25 @@ if start_run:
         except Exception as exc:
             st.error(f"Could not start the run: {type(exc).__name__}: {exc}")
 
-last_run = st.session_state.get("colive_last_run")
-if last_run:
+result_visit, last_run = st.session_state.get("colive_last_run", (None, None))
+if last_run and result_visit == visit and last_run["use_case"] == selected_case:
     st.divider()
     st.subheader("Run results")
-    st.caption(f"Use case: {profiles[st.session_state.get('colive_last_case', default_case)]['label']} · Run: {last_run['run_key']}")
+    st.caption(f"Use case: {profile['label']} · Run: {last_run['run_key']}")
     if last_run["returncode"] != 0:
-        details = last_run["stderr"] or last_run["stdout"]
+        details = last_run["details"]
         if details:
             with st.expander("Runner details"):
                 st.code(details[-12000:])
     output_dir = Path(last_run["output_dir"])
-    output_files = sorted(path for path in output_dir.glob("*") if path.is_file()) if output_dir.exists() else []
+    output_files = sorted(path for path in output_dir.glob("*") if not path.is_symlink() and path.is_file())
     if not output_files:
         st.info("No deliverable files were created for this run yet.")
     for output_file in output_files:
         with st.expander(output_file.name, expanded=output_file.suffix.lower() == ".csv"):
             if output_file.suffix.lower() == ".csv":
                 try:
-                    st.dataframe(pd.read_csv(output_file), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.read_csv(output_file), width="stretch", hide_index=True)
                 except Exception as exc:
                     st.caption(f"Could not preview this CSV: {exc}")
             elif output_file.suffix.lower() in {".md", ".txt"}:
@@ -287,7 +310,7 @@ if last_run:
                 data=output_file.read_bytes(),
                 file_name=output_file.name,
                 key=f"download-{last_run['run_key']}-{output_file.name}",
-                use_container_width=True,
+                width="stretch",
             )
 
     transcript = Path(last_run["work_root"]) / "project" / "results" / last_run["run_key"] / "transcript.jsonl"
